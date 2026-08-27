@@ -1,7 +1,6 @@
 import axios from "axios";
 
 const apiUrl = import.meta.env.VITE_API_URL;
-console.log(apiUrl);
 
 // using for post api..........
 export const postData = async (url, formData) => {
@@ -15,7 +14,6 @@ export const postData = async (url, formData) => {
 
     return response.data;
   } catch (error) {
-    console.log(error);
     return error.response?.data;
   }
 };
@@ -33,7 +31,6 @@ export const fetchDataFromApi = async (url) => {
     const response = await axios.get(apiUrl + url, params);
     return response.data;
   } catch (error) {
-    console.log(error);
     return error;
   }
 };
@@ -55,7 +52,6 @@ export const uploadImage = async (url, updatedData) => {
 
     return response;
   } catch (error) {
-    console.log(error);
     return error;
   }
 };
@@ -79,7 +75,6 @@ export const editData = async (url, updatedData) => {
     // return response.data;
   } catch (error) {
     return error?.response?.data || { message: error.message, error: true };
-    console.log(error);
   }
 };
 
@@ -94,6 +89,6 @@ export const deleteData = async (url) => {
   };
 
   const res = await axios.delete(apiUrl + url, params);
-  // console.log(res);
+
   return res.data;
 };

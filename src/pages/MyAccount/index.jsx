@@ -34,7 +34,7 @@ const MyAccount = () => {
 
   useEffect(() => {
     const token = localStorage.getItem("accesstoken");
-    console.log(token);
+
     if (token === null) {
       navigate("/login");
     } else {
@@ -103,7 +103,6 @@ const MyAccount = () => {
       withCredentials: true,
     }).then((res) => {
       if (res?.error !== true) {
-        console.log(res);
         setIsLoading(false);
         context.openAlertBox("success", res?.data?.message);
       } else {
@@ -141,27 +140,37 @@ const MyAccount = () => {
     }
 
     // update user-Detail .................
-    postData(`/api/user/update-password`, changePassword, {
-      withCredentials: true,
-    }).then((res) => {
-      console.log(res);
-      if (res?.error !== true) {
-        console.log(res);
+
+    if (context?.userData?.signUpWithGoogle === false) {
+      postData(`/api/user/update-password`, changePassword, {
+        withCredentials: true,
+      }).then((res) => {
         setIsLoading2(false);
-        context.openAlertBox("success", res?.message);
-      } else {
-        // context.openAlertBox("error", res?.message);
+        if (res?.error !== true) {
+          context.openAlertBox("success", res?.message);
+        } else {
+          context.openAlertBox("error", res?.message);
+        }
+      });
+    } else {
+      postData(`/api/user/reset-password`, changePassword, {
+        withCredentials: true,
+      }).then((res) => {
         setIsLoading2(false);
-        // context.openAlertBox("error", err?.message);
-        context.openAlertBox("error", res?.message);
-      }
-    });
+        if (res?.error !== true) {
+          context.openAlertBox("success", res?.message);
+        } else {
+          context.openAlertBox("error", res?.message);
+        }
+      });
+    }
   };
+
   return (
     <section className="py-10 w-full">
       <div className="container flex gap-5">
         <div className="col1 w-[20%]">
-          <AccountSidebar></AccountSidebar>
+          <AccountSidebar />
         </div>
 
         <div className="col2 w-[50%]">
@@ -181,8 +190,8 @@ const MyAccount = () => {
             <hr />
 
             <form className="mt-5" onSubmit={handleSubmit}>
-              <div className="flex items-center gap-5">
-                <div className="w-[50%]">
+              <div className="grid grid-cols-2 gap-5">
+                <div className="col">
                   <TextField
                     label="Full Name"
                     type="text"
@@ -196,7 +205,7 @@ const MyAccount = () => {
                   />
                 </div>
 
-                <div className="w-[50%]">
+                <div className="col">
                   <TextField
                     label="Email"
                     type="email"
@@ -209,9 +218,8 @@ const MyAccount = () => {
                     onChange={onChangeInput}
                   />
                 </div>
-              </div>
-              <div className="flex items-center mt-5">
-                <div className="w-[49%]">
+
+                <div className="col">
                   <PhoneInput
                     defaultCountry="in"
                     value={phone}
@@ -226,13 +234,10 @@ const MyAccount = () => {
                   />
                 </div>
               </div>
+
               <br />
               <div className="flex items-center gap-4">
-                <Button
-                  className="btn-org btn-sm w-[200px]"
-                  type="submit"
-                  disabled={!validValue}
-                >
+                <Button className="btn-org btn-sm w-[200px]" type="submit">
                   {isLoading === true ? (
                     <CircularProgress color="inherit" />
                   ) : (
@@ -253,23 +258,25 @@ const MyAccount = () => {
               <hr />
 
               <form className="mt-5" onSubmit={handleSubmitChangePassword}>
-                <div className="flex items-center gap-5">
-                  <div className="w-[50%]">
-                    <TextField
-                      label="Old Password"
-                      type="password"
-                      variant="outlined"
-                      size="small"
-                      className="w-full"
-                      name="oldPassword"
-                      value={changePassword.oldPassword || ""}
-                      disabled={isLoading2 === true ? true : false}
-                      onChange={onChangeInput}
-                      autoComplete="new-password"
-                    />
-                  </div>
+                <div className="grid grid-cols-2 gap-5">
+                  {context?.userData?.signUpWithGoogle === false && (
+                    <div className="col">
+                      <TextField
+                        label="Old Password"
+                        type="password"
+                        variant="outlined"
+                        size="small"
+                        className="w-full"
+                        name="oldPassword"
+                        value={changePassword.oldPassword || ""}
+                        disabled={isLoading2 === true ? true : false}
+                        onChange={onChangeInput}
+                        autoComplete="new-password"
+                      />
+                    </div>
+                  )}
 
-                  <div className="w-[50%]">
+                  <div className="col">
                     <TextField
                       label="New Password"
                       type="password"
@@ -281,9 +288,8 @@ const MyAccount = () => {
                       onChange={onChangeInput}
                     />
                   </div>
-                </div>
-                <div className="flex items-center mt-5">
-                  <div className="w-[49%]">
+
+                  <div className="col">
                     <TextField
                       type="password"
                       label="Confirm Password"

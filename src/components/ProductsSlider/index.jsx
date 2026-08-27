@@ -18,33 +18,14 @@ const ProductsSlider = (props) => {
           className="mySwiper"
           navigation={true}
         >
-          <SwiperSlide>
-            <ProductItem></ProductItem>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <ProductItem></ProductItem>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <ProductItem></ProductItem>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <ProductItem></ProductItem>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <ProductItem></ProductItem>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <ProductItem></ProductItem>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <ProductItem></ProductItem>
-          </SwiperSlide>
+          {props?.data?.length !== 0 &&
+            props?.data?.map((item, index) => {
+              return (
+                <SwiperSlide key={index}>
+                  <ProductItem item={item} />
+                </SwiperSlide>
+              );
+            })}
         </Swiper>
       </div>
     </>

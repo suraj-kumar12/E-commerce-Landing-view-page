@@ -1,141 +1,284 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { IoMdClose } from "react-icons/io";
 import { Link } from "react-router-dom";
 import { GoTriangleDown } from "react-icons/go";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { Rating } from "@mui/material";
+import { MyContext } from "../../App";
+import { deleteData, editData } from "../../utils/api";
 
 const CartItem = (props) => {
-  const [selectedSize, setCartItems] = useState(props.size);
-  const [sizeAnchorEl, setSizeAnchorEl] = useState(null);
-  const openSize = Boolean(sizeAnchorEl);
+  const context = useContext(MyContext);
 
+  // ----- STATES -----
+  const [selectedSize, setSelectedSize] = useState(props.size);
+  const [selectedRam, setSelectedRam] = useState(props.item.ram);
+  const [selectedWeight, setSelectedWeight] = useState(props.item.weight);
   const [selectedQty, setSelectedQty] = useState(props.qty);
+
+  // Anchor states for dropdown menus
+  const [sizeAnchorEl, setSizeAnchorEl] = useState(null);
+  const [ramAnchorEl, setRamAnchorEl] = useState(null);
+  const [weightAnchorEl, setWeightAnchorEl] = useState(null);
   const [qtyAnchorEl, setQtyAnchorEl] = useState(null);
+
+  // Menu open booleans
+  const openSize = Boolean(sizeAnchorEl);
+  const openRam = Boolean(ramAnchorEl);
+  const openWeight = Boolean(weightAnchorEl);
   const openQty = Boolean(qtyAnchorEl);
 
-  //   .....size..........
-  const handleClickSize = (event) => {
-    setSizeAnchorEl(event.currentTarget);
+  // ----- OPEN MENU HANDLERS -----
+  const handleClickSize = (e) => setSizeAnchorEl(e.currentTarget);
+  const handleClickRam = (e) => setRamAnchorEl(e.currentTarget);
+  const handleClickWeight = (e) => setWeightAnchorEl(e.currentTarget);
+  const handleClickQty = (e) => setQtyAnchorEl(e.currentTarget);
+
+  // ----- CLOSE MENU -----
+  const closeSizeMenu = () => setSizeAnchorEl(null);
+  const closeRamMenu = () => setRamAnchorEl(null);
+  const closeWeightMenu = () => setWeightAnchorEl(null);
+  const closeQtyMenu = () => setQtyAnchorEl(null);
+
+  // ----- UPDATE CART IN BACKEND -----
+  const updateBackend = (updatedObj) => {
+    editData(`/api/cart/update-qty`, updatedObj).then((res) => {
+      if (res?.data?.error === false) {
+        context.openAlertBox("success", res?.data?.message);
+        context?.getCartItems();
+      }
+    });
   };
 
-  const handleCloseSize = (value) => {
-    setSizeAnchorEl(null);
-    if (value !== null) {
-      setCartItems(value);
-    }
+  // ----- UPDATE SIZE -----
+  const updateSize = (newSize) => {
+    closeSizeMenu();
+    setSelectedSize(newSize);
+
+    updateBackend({
+      _id: props.item._id,
+      qty: selectedQty,
+      size: newSize,
+      ram: selectedRam,
+      weight: selectedWeight,
+      subTotal: props.item.price * selectedQty,
+    });
   };
 
-  //   ....Qty.......
+  // ----- UPDATE RAM -----
+  const updateRam = (newRam) => {
+    closeRamMenu();
+    setSelectedRam(newRam);
 
-  const handleClickQty = (event) => {
-    setQtyAnchorEl(event.currentTarget);
+    updateBackend({
+      _id: props.item._id,
+      qty: selectedQty,
+      size: selectedSize,
+      ram: newRam,
+      weight: selectedWeight,
+      subTotal: props.item.price * selectedQty,
+    });
   };
 
-  const handleCloseQty = (value) => {
-    setQtyAnchorEl(null);
-    if (value !== null) {
-      setSelectedQty(value);
-    }
+  // ----- UPDATE WEIGHT -----
+  const updateWeight = (newWeight) => {
+    closeWeightMenu();
+    setSelectedWeight(newWeight);
+
+    updateBackend({
+      _id: props.item._id,
+      qty: selectedQty,
+      size: selectedSize,
+      ram: selectedRam,
+      weight: newWeight,
+      subTotal: props.item.price * selectedQty,
+    });
+  };
+
+  // ----- UPDATE QTY -----
+  const updateQuantity = (newQty) => {
+    closeQtyMenu();
+    setSelectedQty(newQty);
+
+    updateBackend({
+      _id: props.item._id,
+      qty: newQty,
+      size: selectedSize,
+      ram: selectedRam,
+      weight: selectedWeight,
+      subTotal: props.item.price * newQty,
+    });
+  };
+
+  const removeItem = (id) => {
+    deleteData(`/api/cart/delete-cart-item/${id}`).then((res) => {
+      console.log("delete", res);
+      if (res?.error === false) {
+        context.openAlertBox("success", res?.message);
+        context.getCartItems();
+      }
+    });
   };
 
   return (
-    <>
-      <div className="cartItem w-full p-3 flex items-center gap-4 pb-5 border-b border-[rgba(0,0,0,0.1)]">
-        <div className="img w-[15%] rounded-md overflow-hidden">
-          <Link to={"/productDetails/7845"} className="group">
-            <img
-              src="https://serviceapi.spicezgold.com/download/1742446102502_fytona-medium-laptop-backpack-light-weight-for-school-collage-office-tuition-and-picnic-waterproof-backpack-grey-25-l-product-images-rvyoumccae-3-202402141853.jpg"
-              alt=""
-              className="w-full group-hover:scale-105 transition-all"
-            />
-          </Link>
-        </div>
+    <div className="cartItem w-full p-3 flex items-center gap-4 pb-5 border-b border-[rgba(0,0,0,0.1)]">
+      {/* Product Image */}
+      <div className="img w-[15%] rounded-md overflow-hidden">
+        <Link to={`/productDetails/${props.item._id}`} className="group">
+          <img
+            src={props.item.image}
+            alt=""
+            className="w-full group-hover:scale-105 transition-all"
+          />
+        </Link>
+      </div>
 
-        <div className="info w-[85%] relative">
-          <IoMdClose className="cursor-pointer absolute top-[0px] right-[0px] text-[22px] link transition-all" />
+      {/* Info */}
+      <div className="info w-[85%] relative">
+        <IoMdClose
+          className="cursor-pointer absolute top-0 right-0 text-[22px] link"
+          onClick={() => removeItem(props?.item?._id)}
+        />
 
-          <span className="text-[13px]">Sangria</span>
-          <h3 className="text-[15px] mb-2">
-            <Link className="link">A-Line Kurti With Sharara and Dupatta</Link>
-          </h3>
+        <span className="text-[13px]">{props.item.brand}</span>
+        <h3 className="text-[15px] mb-2">
+          <Link className="link">{props.item.productTitle}</Link>
+        </h3>
 
-          <Rating name="size-small" defaultValue={4} size="small" readOnly />
+        <Rating
+          name="size-small"
+          value={props.item.rating}
+          size="small"
+          readOnly
+        />
 
-          <div className="flex items-center gap-4 mt-2">
+        <div className="flex items-center gap-4 mt-2">
+          {/* SIZE */}
+          {props.item.size !== "" && props.productSizeData.length > 0 && (
             <div className="relative">
               <span
-                className="flex items-center justify-center bg-[#f1f1f1] text-[11px] font-[600] py-1 px-2 rounded-md cursor-pointer"
+                className="flex items-center bg-[#f1f1f1] text-[11px] font-[600] py-1 px-2 rounded-md cursor-pointer"
                 onClick={handleClickSize}
               >
-                Size: {selectedSize}
-                <GoTriangleDown />
+                Size: {selectedSize} <GoTriangleDown />
               </span>
 
               <Menu
                 id="size-menu"
                 anchorEl={sizeAnchorEl}
                 open={openSize}
-                onClose={() => handleCloseSize(null)}
-                slotProps={{
-                  list: {
-                    "aria-labelledby": "basic-button",
-                  },
-                }}
+                onClose={closeSizeMenu}
               >
-                <MenuItem onClick={() => handleCloseSize("S")}>S</MenuItem>
-                <MenuItem onClick={() => handleCloseSize("M")}>M</MenuItem>
-                <MenuItem onClick={() => handleCloseSize("XL")}>L</MenuItem>
-                <MenuItem onClick={() => handleCloseSize("XL")}>XL</MenuItem>
-                <MenuItem onClick={() => handleCloseSize("XXL")}>XXL</MenuItem>
+                {props.productSizeData.map((option, index) => (
+                  <MenuItem
+                    key={index}
+                    selected={option.name === selectedSize}
+                    onClick={() => updateSize(option.name)}
+                  >
+                    {option.name}
+                  </MenuItem>
+                ))}
               </Menu>
             </div>
+          )}
 
+          {/* RAM */}
+          {props.item.ram !== "" && props.productRamsData.length > 0 && (
             <div className="relative">
               <span
-                className="flex items-center justify-center bg-[#f1f1f1] text-[11px] font-[600] py-1 px-2 rounded-md cursor-pointer"
-                onClick={handleClickQty}
+                className="flex items-center bg-[#f1f1f1] text-[11px] font-[600] py-1 px-2 rounded-md cursor-pointer"
+                onClick={handleClickRam}
               >
-                Qty: {selectedQty}
-                <GoTriangleDown />
+                RAM: {selectedRam} <GoTriangleDown />
               </span>
 
               <Menu
-                id="size-menu"
-                anchorEl={qtyAnchorEl}
-                open={openQty}
-                onClose={() => handleCloseQty(null)}
-                slotProps={{
-                  list: {
-                    "aria-labelledby": "basic-button",
-                  },
-                }}
+                id="ram-menu"
+                anchorEl={ramAnchorEl}
+                open={openRam}
+                onClose={closeRamMenu}
               >
-                <MenuItem onClick={() => handleCloseQty(1)}>1</MenuItem>
-                <MenuItem onClick={() => handleCloseQty(2)}>2</MenuItem>
-                <MenuItem onClick={() => handleCloseQty(3)}>3</MenuItem>
-                <MenuItem onClick={() => handleCloseQty(4)}>4</MenuItem>
-                <MenuItem onClick={() => handleCloseQty(5)}>5</MenuItem>
+                {props.productRamsData.map((option, index) => (
+                  <MenuItem
+                    key={index}
+                    selected={option.name === selectedRam}
+                    onClick={() => updateRam(option.name)}
+                  >
+                    {option.name}
+                  </MenuItem>
+                ))}
               </Menu>
             </div>
-          </div>
+          )}
 
-          <div className="flex items-center gap-4 mt-2">
-            <span className="oldPrice text-black font-bold text-[14px]">
-              $58.00
-            </span>
-            <span className="oldPrice line-through text-gray-500 text-[14px] font-bold">
-              $58.00
+          {/* WEIGHT */}
+          {props.item.weight !== "" && props.productWeightData.length > 0 && (
+            <div className="relative">
+              <span
+                className="flex items-center bg-[#f1f1f1] text-[11px] font-[600] py-1 px-2 rounded-md cursor-pointer"
+                onClick={handleClickWeight}
+              >
+                Weight: {selectedWeight} <GoTriangleDown />
+              </span>
+
+              <Menu
+                id="weight-menu"
+                anchorEl={weightAnchorEl}
+                open={openWeight}
+                onClose={closeWeightMenu}
+              >
+                {props.productWeightData.map((option, index) => (
+                  <MenuItem
+                    key={index}
+                    selected={option.name === selectedWeight}
+                    onClick={() => updateWeight(option.name)}
+                  >
+                    {option.name}
+                  </MenuItem>
+                ))}
+              </Menu>
+            </div>
+          )}
+
+          {/* QUANTITY */}
+          <div className="relative">
+            <span
+              className="flex items-center bg-[#f1f1f1] text-[11px] font-[600] py-1 px-2 rounded-md cursor-pointer"
+              onClick={handleClickQty}
+            >
+              Qty: {selectedQty} <GoTriangleDown />
             </span>
 
-            <span className="oldPrice text-primary-500 font-bold text-[14px]">
-              55% off
-            </span>
+            <Menu
+              id="qty-menu"
+              anchorEl={qtyAnchorEl}
+              open={openQty}
+              onClose={closeQtyMenu}
+            >
+              {[1, 2, 3, 4, 5].map((num) => (
+                <MenuItem key={num} onClick={() => updateQuantity(num)}>
+                  {num}
+                </MenuItem>
+              ))}
+            </Menu>
           </div>
         </div>
+
+        {/* Pricing */}
+        <div className="flex items-center gap-4 mt-2">
+          <span className="oldPrice text-black font-bold text-[14px]">
+            ${props.item.price}
+          </span>
+          <span className="line-through text-gray-500 text-[14px] font-bold">
+            ${props.item.oldPrice}
+          </span>
+          <span className="text-primary-500 font-bold text-[14px]">
+            {props.item.discount}% off
+          </span>
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 

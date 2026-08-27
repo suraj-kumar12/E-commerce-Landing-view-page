@@ -25,7 +25,7 @@ const CategoryPanel = (props) => {
         />
       </h3>
 
-      <CategoryCollaps />
+      {props?.data?.length !== 0 && <CategoryCollaps data={props?.data} />}
     </Box>
   );
 

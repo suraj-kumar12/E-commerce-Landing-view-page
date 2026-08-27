@@ -14,15 +14,18 @@ const BannerBoxV2 = (props) => {
       />
 
       <div
-        className={`info absolute top-0 w-[70%] h-[100%] z-50 p-5 flex items-center justify-center flex-col gap-2 ${
-          props.info === "left" ? "left-0" : "right-0"
+        className={`info absolute top-0 w-[100%] h-[100%] z-50 p-5 flex items-center justify-center flex-col gap-2 ${
+          props.info === "left" ? "" : "pl-46"
         }
-        ${props.info === "right" ? "" : "pl - 15"}
+        ${props.info === "right" ? "" : "pl-3"}
+
 `}
       >
-        <h2 className="text-[18px] font-[500] w-full">Buy Apple Iphone</h2>
+        <h2 className="text-[18px] font-[500] w-full">
+          {props?.banner?.bannerTitle}
+        </h2>
         <span className="text-[25px] text-primary-500 w-full font-[600]">
-          ₹45000
+          &#8377;{props?.banner?.price}
         </span>
 
         <div className="w-full">

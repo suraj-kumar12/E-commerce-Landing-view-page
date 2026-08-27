@@ -1,11 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import AccountSidebar from "../../components/AccountSidebar";
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
 import { Button } from "@mui/material";
 import Badge from "../../components/Badge";
+import { fetchDataFromApi } from "../../utils/api";
 
 const Orders = () => {
   const [isOpenOrderProduct, setIsOpenProduct] = useState(null);
+  const [orders, setOrders] = useState([]);
 
   const isShowOrderProduct = (index) => {
     if (isOpenOrderProduct === index) {
@@ -14,6 +16,12 @@ const Orders = () => {
       setIsOpenProduct(index);
     }
   };
+
+  useEffect(() => {
+    fetchDataFromApi("/api/order/order-list").then((res) => {
+      setOrders(res?.data);
+    });
+  }, []);
 
   return (
     <section className="py-10 w-full">
@@ -27,7 +35,7 @@ const Orders = () => {
             <div className="py-2 px-3 border-b border-[rgba(0,0,0,0.1)]">
               <h2>My List</h2>
               <p className="mt-0">
-                There are <span className="text-primary-500 font-bold">2</span>{" "}
+                There are <span className="text-primary-500 font-bold">{orders?.length}</span>{" "}
                 order
               </p>
 
@@ -75,13 +83,17 @@ const Orders = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
+                    {
+                      orders.length !== 0 && orders.map((order, index) => {
+                        return (
+                          <>
+                                       <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
                       <td className="px-6 py-4 font-[500]">
                         <Button
                           className="!w-[35px] !h-[35px] !min-w-[35px] !rounded-full !bg-[#f1f1f1]"
-                          onClick={() => isShowOrderProduct(0)}
+                          onClick={() => isShowOrderProduct(index)}
                         >
-                          {isOpenOrderProduct === 0 ? (
+                          {isOpenOrderProduct === index ? (
                             <FaAngleDown className="text-[16px] text-[rgba(0,0,0,0.7)]" />
                           ) : (
                             <FaAngleUp className="text-[16px] text-[rgba(0,0,0,0.7)]" />
@@ -89,45 +101,45 @@ const Orders = () => {
                         </Button>
                       </td>
                       <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">23435565677775</span>
+                        <span className="text-primary-500">{order?._id}</span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">abcd</span>
+                        <span className="text-primary-500">{order?.paymentId ? order?.paymentId : "Cash on delivery"}</span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">abcd</span>
+                        <span className="text-primary-500">{order?.userId?.name}</span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">abcd</span>
+                        <span className="text-primary-500">{order?.delivery_address?.mobile}</span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
                         <span className="text-primary-500 block w-[200px] ">
-                          abcd asd sadkjfkaj sasdfa dkjfakkj
+                          {order?.delivery_address?.address_line1}, {order?.delivery_address?.city},{order?.delivery_address?.landmark}, {order?.delivery_address?.state}, {order?.delivery_address?.country}
                         </span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">abcd</span>
+                        <span className="text-primary-500">{order?.delivery_address?.pincode}</span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">abcd</span>
+                        <span className="text-primary-500">{(order?.totalAmt)?.toLocaleString("en-US", {style: 'currency', currency:"INR"})}</span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">abcd</span>
+                        <span className="text-primary-500">{order?.userId?.email}</span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">abcd</span>
+                        <span className="text-primary-500">{order?.userId?._id}</span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
                         <span className="text-primary-500">
-                          <Badge status="pending" />
+                          <Badge status={order?.order_status} />
                         </span>
                       </td>
                       <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">abcd</span>
+                        <span className="text-primary-500">{order?.delivery_address?.createdAt?.split("T")[0]}</span>
                       </td>
                     </tr>
 
-                    {isOpenOrderProduct === 0 && (
+                    {isOpenOrderProduct === index && (
                       <tr>
                         <td className="pl-23" colSpan={6}>
                           <div class="relative overflow-x-auto">
@@ -173,39 +185,46 @@ const Orders = () => {
                                 </tr>
                               </thead>
                               <tbody>
-                                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
+                                {
+                                  order?.products?.map((product,index) => {
+                                    return(
+                                      <>
+                                         <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200" key={index}>
                                   <td className="px-6 py-4 font-[500]">
-                                    213234465578fsfh
+                                    {product?._id}
                                   </td>
                                   <td className="px-6 py-4 font-[500]">
                                     <span className="text-primary-500">
-                                      New Modal Saree
+                                      {product?.productTitle}
                                     </span>
                                   </td>
                                   <td className="px-6 py-4 font-[500]">
                                     <img
-                                      src="https://serviceapi.spicezgold.com/download/1742462552741_siril-georgette-pink-color-saree-with-blouse-piece-product-images-rvrk9p11sk-3-202308161432.webp"
+                                      src={product?.image}
                                       alt=""
                                       className="!w-[80px] !h-[80px] object-cover rounded-md"
                                     />
                                   </td>
                                   <td className="px-6 py-4 font-[500]">
                                     <span className="text-primary-500 font-500">
-                                      2
+                                      {product?.quantity}
                                     </span>
                                   </td>
                                   <td className="px-6 py-4 font-[500]">
                                     <span className="text-primary-500">
-                                      2000
+                                      {(product?.price)?.toLocaleString("en-US", {style: 'currency', currency:"INR"})}
                                     </span>
                                   </td>
                                   <td className="px-6 py-4 font-[500]">
                                     <span className="text-primary-500 block w-[200px] ">
-                                      4000
+                                      {(product?.price * product?.quantity)?.toLocaleString("en-US", {style: 'currency', currency:"INR"})}  
                                     </span>
                                   </td>
-                                </tr>
-
+                                </tr></>
+                                    )
+                                  })
+                                }
+                             
                                 <tr>
                                   <td
                                     className="bg-[#f1f1f1]"
@@ -218,150 +237,14 @@ const Orders = () => {
                         </td>
                       </tr>
                     )}
+                          </>
+                        )
+                      }
+                    )
+                    }
+         
 
-                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
-                      <td className="px-6 py-4 font-[500]">
-                        <Button
-                          className="!w-[35px] !h-[35px] !min-w-[35px] !rounded-full !bg-[#f1f1f1]"
-                          onClick={() => isShowOrderProduct(1)}
-                        >
-                          {isOpenOrderProduct === 1 ? (
-                            <FaAngleDown className="text-[16px] text-[rgba(0,0,0,0.7)]" />
-                          ) : (
-                            <FaAngleUp className="text-[16px] text-[rgba(0,0,0,0.7)]" />
-                          )}
-                        </Button>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-gray-600">23435565677775</span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-gray-600">abcd</span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-gray-600">abcd</span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-gray-600">abcd</span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-gray-600 block w-[200px] ">
-                          abcd asd sadkjfkaj sasdfa dkjfakkj
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-gray-600">abcd</span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-gray-600">abcd</span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-gray-600">abcd</span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-gray-600">abcd</span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">
-                          <Badge status="pending" />
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 font-[500]">
-                        <span className="text-primary-500">abcd</span>
-                      </td>
-                    </tr>
 
-                    {isOpenOrderProduct === 1 && (
-                      <tr>
-                        <td className="pl-23" colSpan={6}>
-                          <div class="relative overflow-x-auto">
-                            <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                <tr>
-                                  <th
-                                    scope="col"
-                                    class="px-6 py-3 whitespace-nowrap"
-                                  >
-                                    Product Id
-                                  </th>
-                                  <th
-                                    scope="col"
-                                    class="px-6 py-3 whitespace-nowrap"
-                                  >
-                                    Product Title
-                                  </th>
-                                  <th
-                                    scope="col"
-                                    class="px-6 py-3 whitespace-nowrap"
-                                  >
-                                    Image
-                                  </th>
-                                  <th
-                                    scope="col"
-                                    class="px-6 py-3 whitespace-nowrap"
-                                  >
-                                    Quantity
-                                  </th>
-                                  <th
-                                    scope="col"
-                                    class="px-6 py-3 whitespace-nowrap"
-                                  >
-                                    Price
-                                  </th>
-                                  <th
-                                    scope="col"
-                                    class="px-6 py-3 whitespace-nowrap"
-                                  >
-                                    Subtotal
-                                  </th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
-                                  <td className="px-6 py-4 font-[500]">
-                                    213234465578fsfh
-                                  </td>
-                                  <td className="px-6 py-4 font-[500]">
-                                    <span className="text-primary-500">
-                                      New Modal Saree
-                                    </span>
-                                  </td>
-                                  <td className="px-6 py-4 font-[500]">
-                                    <img
-                                      src="https://serviceapi.spicezgold.com/download/1742462552741_siril-georgette-pink-color-saree-with-blouse-piece-product-images-rvrk9p11sk-3-202308161432.webp"
-                                      alt=""
-                                      className="!w-[80px] !h-[80px] object-cover rounded-md"
-                                    />
-                                  </td>
-                                  <td className="px-6 py-4 font-[500]">
-                                    <span className="text-primary-500 font-500">
-                                      2
-                                    </span>
-                                  </td>
-                                  <td className="px-6 py-4 font-[500]">
-                                    <span className="text-primary-500">
-                                      2000
-                                    </span>
-                                  </td>
-                                  <td className="px-6 py-4 font-[500]">
-                                    <span className="text-primary-500 block w-[200px] ">
-                                      4000
-                                    </span>
-                                  </td>
-                                </tr>
-
-                                <tr>
-                                  <td
-                                    className="bg-[#f1f1f1]"
-                                    colSpan={12}
-                                  ></td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
                   </tbody>
                 </table>
               </div>

@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import Sidebar from "../../components/Sidebar";
-// import Typography from "@mui/material/Typography";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
-import Link from "@mui/material/Link";
 import ProductItem from "../../components/ProductItem";
 import ProductItemListView from "../../components/ProductItemListView";
 
@@ -12,11 +10,18 @@ import { LuMenu } from "react-icons/lu";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Pagination from "@mui/material/Pagination";
+import { Link } from "react-router-dom";
+import ProductLoading from "../../components/productLoading";
+import { postData } from "../../utils/api";
 
 const ProductListing = () => {
   const [itemView, setItemView] = useState("grid");
   const [anchorEl, setAnchorEl] = React.useState(null);
-
+  const [productsData, setProductsData] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [selectedSortVal, setSelectedSortVal] = useState("Name, A to Z");
   const open = Boolean(anchorEl);
 
   const handleClick = (event) => {
@@ -25,6 +30,18 @@ const ProductListing = () => {
 
   const handleClose = () => {
     setAnchorEl(null);
+  };
+
+  const handleSortBy = (name, order, products, value) => {
+    setSelectedSortVal(value);
+    postData(`/api/product/sortBy`, {
+      products: products,
+      sortBy: name,
+      order: order,
+    }).then((res) => {
+      setProductsData(res);
+      setAnchorEl(null);
+    });
   };
 
   return (
@@ -52,12 +69,19 @@ const ProductListing = () => {
 
       <div className="bg-white mt-4 p-2">
         <div className="container flex gap-2">
-          <div className="sidebarWrapper bg-white w-[20%] h-full">
-            <Sidebar></Sidebar>
+          <div className="sidebarWrapper bg-white w-[20%]">
+            <Sidebar
+              productsData={productsData}
+              setProductsData={setProductsData}
+              isLoading={isLoading}
+              setIsLoading={setIsLoading}
+              page={page}
+              setTotalPages={setTotalPages}
+            />
           </div>
 
-          <div className="rightContent w-[80%] py-3 ">
-            <div className="bg-[#f1f1f1] p-2 w-full mb-4 rounded-md col1 flex items-center justify-between">
+          <div className="rightContent w-[80%]  py-3 ">
+            <div className="bg-[#f1f1f1] sticky top-[56px] z-[99] p-2 w-full mb-4 rounded-md col1 flex items-center justify-between">
               <div className="col1 flex items-center itemViewActions">
                 <Button
                   className={`!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !text-[#000] ${
@@ -77,7 +101,7 @@ const ProductListing = () => {
                 </Button>
 
                 <span className="text-[14px] font-[500] pl-3 text-[rgba(0,0,0,0.7)]">
-                  There are 23 products.
+                  There are {productsData?.products?.length || 0} products.
                 </span>
               </div>
 
@@ -94,7 +118,7 @@ const ProductListing = () => {
                   onClick={handleClick}
                   className="!bg-white !text-[12px] !text-[#000] !border-1 !border-[#000]"
                 >
-                  Sales, hishest to lower
+                  {selectedSortVal}
                 </Button>
                 <Menu
                   id="basic-menu"
@@ -107,48 +131,54 @@ const ProductListing = () => {
                     },
                   }}
                 >
+                  {/* A to Z .......  */}
                   <MenuItem
-                    onClick={handleClose}
-                    className="!text-[13px] !text-[#000] !capitalize"
-                  >
-                    Sales, hishest to lower
-                  </MenuItem>
-                  <MenuItem
-                    onClick={handleClose}
-                    className="!text-[13px] !text-[#000] !capitalize"
-                  >
-                    Relevance
-                  </MenuItem>
-                  <MenuItem
-                    onClick={handleClose}
-                    className="!text-[13px] !text-[#000] !capitalize"
-                  >
-                    Name, A to Z
-                  </MenuItem>
-                  <MenuItem
-                    onClick={handleClose}
+                    onClick={() =>
+                      handleSortBy("name", "asc", productsData, "Name, A to Z")
+                    }
                     className="!text-[13px] !text-[#000] !capitalize"
                   >
                     Name, A to Z
                   </MenuItem>
 
+                  {/* Z to A ..........  */}
                   <MenuItem
-                    onClick={handleClose}
+                    onClick={() =>
+                      handleSortBy("name", "desc", productsData, "Name, Z to A")
+                    }
                     className="!text-[13px] !text-[#000] !capitalize"
                   >
                     Name, Z to A
                   </MenuItem>
+
+                  {/* price ....A to z.......  */}
                   <MenuItem
-                    onClick={handleClose}
+                    onClick={() =>
+                      handleSortBy(
+                        "price",
+                        "asc",
+                        productsData,
+                        "Price, A to Z"
+                      )
+                    }
                     className="!text-[13px] !text-[#000] !capitalize"
                   >
-                    Price, low to high
+                    Price, low to High
                   </MenuItem>
+
+                  {/* price ....Z to A.......  */}
                   <MenuItem
-                    onClick={handleClose}
+                    onClick={() =>
+                      handleSortBy(
+                        "price",
+                        "desc",
+                        productsData,
+                        "Price, Z to A"
+                      )
+                    }
                     className="!text-[13px] !text-[#000] !capitalize"
                   >
-                    Price, high to low
+                    Price, High to low
                   </MenuItem>
                 </Menu>
               </div>
@@ -163,26 +193,40 @@ const ProductListing = () => {
             >
               {itemView === "grid" ? (
                 <>
-                  <ProductItem></ProductItem>
-                  <ProductItem></ProductItem>
-                  <ProductItem></ProductItem>
-                  <ProductItem></ProductItem>
-                  <ProductItem></ProductItem>
+                  {isLoading === true ? (
+                    <ProductLoading />
+                  ) : (
+                    productsData?.products?.length !== 0 &&
+                    productsData?.products?.map((item, index) => {
+                      return <ProductItem item={item} key={index} />;
+                    })
+                  )}
                 </>
               ) : (
                 <>
-                  <ProductItemListView></ProductItemListView>
-                  <ProductItemListView></ProductItemListView>
-                  <ProductItemListView></ProductItemListView>
-                  <ProductItemListView></ProductItemListView>
-                  <ProductItemListView></ProductItemListView>
+                  {isLoading === true ? (
+                    <ProductLoading />
+                  ) : (
+                    productsData?.products?.length !== 0 &&
+                    productsData?.products?.map((item, index) => {
+                      return <ProductItemListView key={index} item={item} />;
+                    })
+                  )}
                 </>
               )}
             </div>
 
-            <div className="flex items-center justify-center mt-10">
-              <Pagination count={10} showFirstButton showLastButton />
-            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center mt-10">
+                <Pagination
+                  count={totalPages}
+                  page={page}
+                  showFirstButton
+                  showLastButton
+                  onChange={(e, value) => setPage(value)}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

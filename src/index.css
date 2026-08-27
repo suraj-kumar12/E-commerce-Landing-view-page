@@ -139,6 +139,20 @@ nav button {
   padding: 7px 20px !important;
 }
 
+.btn-dark {
+  background: #17435c !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  padding: 7px 20px !important;
+}
+
+.btn-dark:hover {
+  background: transparent !important;
+  color: #171717 !important;
+  border: 1px solid #171717 !important;
+}
+
 .btn-org:hover {
   background: #171717 !important;
 }
@@ -280,7 +294,12 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .cartPanel .MuiPaper-root {
-  width: 400px !important;
+  width: 500px !important;
+  overflow: hidden !important;
+}
+
+.addressPanel .MuiPaper-root {
+  width: 500px !important;
   overflow: hidden !important;
 }
 
@@ -358,4 +377,50 @@ button .MuiCircularProgress-root {
 .css-10d30g3-MuiPaper-root-MuiDialog-paper {
   width: 800px !important;
   max-width: 800px !important;
+}
+
+/* >>>>>>>>>>>>.. top Banner >>>>>>>>>>>>>>>>>  */
+/* .sliderHome {
+  height: 420px;
+} */
+
+.Banner-slide-img {
+  width: 100%;
+  height: 430px;
+}
+
+
+.css-1wxecgq-MuiCircularProgress-root {
+  color:red !important:
+}
+
+
+.MuiButtonBase-root.MuiMenuItem-root.MuiMenuItem-gutters.selected {
+    background: red !important;
+      color: white;
+}
+
+.MuiButton-root.base-border {
+  border: 2px solid black;
+}
+
+.MuiButton-root.error {
+  border: 2px solid red !important;
+}
+
+
+.css-13lvt8g-MuiButtonBase-root-MuiRadio-root.Mui-checked {
+  color: #ff5252 !important;
+}
+
+
+/* .searchBox .MuiButtonBase-root {
+  width: 20px !important;
+   height: 20px !important,
+
+} */
+
+.searchBox .MuiCircularProgress-root {
+  width: 20px !important;
+  height: 20px !important;
 }

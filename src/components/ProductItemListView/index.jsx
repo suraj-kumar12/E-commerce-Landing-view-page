@@ -14,7 +14,7 @@ const ProductItem = () => {
 
   return (
     <div className="productItem rounded-md overflow-hidden border border-black/10 shadow-lg flex items-center">
-      <div className="group imgWrapper w-[25%] h-[250px] overflow-hidden rounded-md relative">
+      <div className="group imgWrapper w-[25%] overflow-hidden rounded-md relative">
         <Link to={"/"}>
           <img
             src="https://serviceapi.spicezgold.com/download/1742462552739_siril-georgette-pink-color-saree-with-blouse-piece-product-images-rvrk9p11sk-0-202308161432.webp"
@@ -70,6 +70,7 @@ const ProductItem = () => {
         </p>
         <Rating
           name="half-rating"
+          size="small"
           defaultValue={2.5}
           precision={0.5}
           readOnly

@@ -28,8 +28,6 @@ const verify = () => {
         email: localStorage.getItem("userEmail"),
         otp: otp,
       }).then((res) => {
-        console.log(res);
-
         if (res?.error === false) {
           context.openAlertBox("success", res?.message);
           localStorage.removeItem("userEmail");
@@ -46,8 +44,6 @@ const verify = () => {
         email: localStorage.getItem("userEmail"),
         otp: otp,
       }).then((res) => {
-        console.log(res);
-
         if (res?.error === false) {
           context.openAlertBox("success", res?.message);
           navigate("/forgot-password");

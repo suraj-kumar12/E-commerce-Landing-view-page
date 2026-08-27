@@ -1,4 +1,4 @@
-import { Button } from "@mui/material";
+import { Button, Dialog, DialogContent } from "@mui/material";
 import React, { useContext } from "react";
 import { BiSupport } from "react-icons/bi";
 import { CiChat1, CiInstagram, CiYoutube } from "react-icons/ci";
@@ -14,7 +14,10 @@ import { GrFacebookOption } from "react-icons/gr";
 import { Drawer } from "@mui/material";
 import CartPanel from "../CartPanel";
 import { MyContext } from "../../App";
-import { IoClose } from "react-icons/io5";
+import { IoClose, IoCloseOutline } from "react-icons/io5";
+import ProductZoom from "../ProductZoom";
+import ProductDetailsComponent from "../ProductDetails";
+import AddAddress from "../../pages/MyAccount/addAddress";
 // import CartPanel from "./components/CartPanel";
 
 const Footer = () => {
@@ -258,15 +261,97 @@ const Footer = () => {
         className="cartPanel"
       >
         <div className="flex items-center justify-between py-3 px-4 gap-3 border-b border-[rgba(0,0,0,0.1)]">
-          <h4> Shopping Cart (1)</h4>
+          <h4>Shopping Cart ({context?.cartData?.length})</h4>
           <IoClose
             className="text-[20px] cursor-pointer"
             onClick={context.toggleCartPanel(false)}
           />
         </div>
 
-        <CartPanel />
+        {context?.cartData?.length !== 0 ? (
+          <CartPanel />
+        ) : (
+          <>
+            <div className="flex justify-center items-center flex-col gap-5 py-20">
+              <img
+                src="/empty-cart.png"
+                alt="cart image"
+                className="w-[150px]"
+              />
+
+              <h4>Your Cart is currently empty</h4>
+
+              <Button
+                className="btn-org btn-sm"
+                onClick={context.toggleCartPanel(false)}
+              >
+                Continue Shopping
+              </Button>
+            </div>
+          </>
+        )}
       </Drawer>
+
+      {/* Address cart..... panel */}
+      <Drawer
+        open={context.openAddressPanel}
+        onClose={context.toggleAddressPanel(false)}
+        anchor="right"
+        className="addressPanel"
+      >
+        <div className="flex items-center justify-between py-3 px-4 gap-3 border-b border-[rgba(0,0,0,0.1)]">
+          <h4>
+            {context?.addressMode === "add" ? "Add" : "Edit"} Delivery Address
+          </h4>
+          <IoClose
+            className="text-[20px] cursor-pointer"
+            onClick={context.toggleAddressPanel(false)}
+          />
+        </div>
+
+        <AddAddress />
+      </Drawer>
+
+      <Dialog
+        fullWidth={context?.fullWidth}
+        maxWidth={context?.maxWidth}
+        open={context?.openProductDetailsModal.open}
+        onClose={context?.handleCloseProductDetailsModal}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+        className="productDetailsModal"
+      >
+        <DialogContent>
+          <div className="flex items-center w-full productDetailsModalContainer relative">
+            <Button
+              className="!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !text-[#000] !absolute top-[0px] right-[0px] !bg-[#f1f1f1]"
+              // onClick={(handleCloseProductDetailsModal, setOpenCartPanel)}
+              onClick={() => {
+                context?.handleCloseProductDetailsModal();
+                setOpenCartPanel(false); // यहां false कर रहे हो ताकि cart panel भी बंद हो
+              }}
+            >
+              <IoCloseOutline className="text-[20px]" />
+            </Button>
+
+            {context?.openProductDetailsModal?.item?.length !== 0 && (
+              <>
+                <div className="col1 w-[40%]">
+                  <ProductZoom
+                    images={context?.openProductDetailsModal?.item?.images}
+                  />
+                </div>
+
+                <div className="col2 w-[60%] py-8 px-8 pr-16 productContent">
+                  <ProductDetailsComponent
+                    item={context?.openProductDetailsModal?.item}
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

@@ -2,17 +2,22 @@ import { Button } from "@mui/material";
 import React, { useState } from "react";
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
 
-const QtyBox = () => {
+const QtyBox = (props) => {
   const [qtyValue, setQtyValue] = useState(1);
 
   const plusQty = () => {
     setQtyValue(qtyValue + 1);
+    props.handleSelectQty(qtyValue + 1);
   };
 
   const minusQty = () => {
     if (qtyValue === 1) {
       setQtyValue(1);
-    } else setQtyValue(qtyValue - 1);
+      props.handleSelectQty(1);
+    } else {
+      setQtyValue(qtyValue - 1);
+      props.handleSelectQty(qtyValue + 1);
+    }
   };
 
   return (

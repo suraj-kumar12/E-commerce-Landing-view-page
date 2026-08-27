@@ -61,7 +61,6 @@ const ForgotPassword = () => {
     }
 
     postData("/api/user/reset-password", formFields).then((res) => {
-      console.log(res);
       if (res?.error === false) {
         localStorage.removeItem("userEmail");
         localStorage.removeItem("actionType");

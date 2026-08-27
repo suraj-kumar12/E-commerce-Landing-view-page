@@ -19,50 +19,18 @@ const AdsBannerSlider = (props) => {
           className="mySwiper"
           navigation={true}
         >
-          <SwiperSlide>
-            <BannerBoxV2
-              info="left"
-              image={
-                "	https://serviceapi.spicezgold.com/download/1741664496923_1737020250515_New_Project_47.jpg"
-              }
-            ></BannerBoxV2>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <BannerBoxV2
-              info="left"
-              image={
-                "	https://serviceapi.spicezgold.com/download/1741664496923_1737020250515_New_Project_47.jpg"
-              }
-            ></BannerBoxV2>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <BannerBoxV2
-              info="left"
-              image={
-                "	https://serviceapi.spicezgold.com/download/1741664496923_1737020250515_New_Project_47.jpg"
-              }
-            ></BannerBoxV2>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <BannerBoxV2
-              info="left"
-              image={
-                "	https://serviceapi.spicezgold.com/download/1741664496923_1737020250515_New_Project_47.jpg"
-              }
-            ></BannerBoxV2>
-          </SwiperSlide>
-
-          <SwiperSlide>
-            <BannerBoxV2
-              info="left"
-              image={
-                "	https://serviceapi.spicezgold.com/download/1741664496923_1737020250515_New_Project_47.jpg"
-              }
-            ></BannerBoxV2>
-          </SwiperSlide>
+          {props?.data?.map((banner, index) => {
+            return (
+              <SwiperSlide key={index}>
+                <BannerBoxV2
+                  info={banner?.alignInfo}
+                  image={banner?.images}
+                  link={"/"}
+                  banner={banner}
+                />
+              </SwiperSlide>
+            );
+          })}
         </Swiper>
       </div>
     </>

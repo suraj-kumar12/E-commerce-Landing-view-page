@@ -8,7 +8,7 @@ import "swiper/css/pagination";
 
 import { Navigation } from "swiper/modules";
 
-const ProductZoom = () => {
+const ProductZoom = (props) => {
   const [slideIndex, setSlideIndex] = useState(0);
   const zoomSliderBig = useRef();
   const zoomSliderSml = useRef();
@@ -22,6 +22,7 @@ const ProductZoom = () => {
   return (
     <>
       <div className="flex gap-3">
+        {/* .........vertical image ............w-[15%] ........ */}
         <div className="slider w-[15%]">
           <Swiper
             ref={zoomSliderSml}
@@ -32,54 +33,27 @@ const ProductZoom = () => {
             className="zoomProductSliderThumbs h-[500px] overflow-hidden"
             navigation={true}
           >
-            <SwiperSlide>
-              <div
-                className={`item rounded-md overflow-hidden cursor-pointer group ${
-                  slideIndex === 0 ? "opacity-100" : "opacity-30"
-                }`}
-                onClick={() => goto(0)}
-              >
-                <img
-                  src="https://serviceapi.spicezgold.com/download/1742462485033_siril-poly-silk-grey-off-white-color-saree-with-blouse-piece-product-images-rvcpwdyagl-0-202304220521.webp"
-                  alt=""
-                  className="w-full transition-all group-hover:scale-105"
-                />
-              </div>
-            </SwiperSlide>
-
-            <SwiperSlide>
-              <div
-                className={`item rounded-md overflow-hidden cursor-pointer group ${
-                  slideIndex === 1 ? "opacity-100" : "opacity-30"
-                }`}
-                onClick={() => goto(1)}
-              >
-                <img
-                  src="https://serviceapi.spicezgold.com/download/1742462485037_siril-poly-silk-grey-off-white-color-saree-with-blouse-piece-product-images-rvcpwdyagl-2-202304220521.webp"
-                  alt=""
-                  className="w-full transition-all group-hover:scale-105"
-                />
-              </div>
-            </SwiperSlide>
-
-            <SwiperSlide>
-              <div
-                className={`item rounded-md overflow-hidden cursor-pointer group ${
-                  slideIndex === 2 ? "opacity-100" : "opacity-30"
-                }`}
-                onClick={() => goto(2)}
-              >
-                <img
-                  src="https://serviceapi.spicezgold.com/download/1742462485045_siril-poly-silk-grey-off-white-color-saree-with-blouse-piece-product-images-rvcpwdyagl-1-202304220521.webp"
-                  alt=""
-                  className="w-full transition-all group-hover:scale-105"
-                />
-              </div>
-            </SwiperSlide>
-
-            <SwiperSlide></SwiperSlide>
+            {props?.images?.map((item, index) => {
+              return (
+                <SwiperSlide>
+                  <div
+                    className={`item rounded-md overflow-hidden cursor-pointer group ${
+                      slideIndex === 1 ? "opacity-100" : "opacity-30"
+                    }`}
+                    onClick={() => goto(index)}
+                  >
+                    <img
+                      src={item}
+                      alt=""
+                      className="w-full transition-all group-hover:scale-105"
+                    />
+                  </div>
+                </SwiperSlide>
+              );
+            })}
           </Swiper>
         </div>
+        {/* ...........main img ..............w-[85%].......... */}
         <div className="zoomContainer w-[85%] h-[500px] overflow-hidden">
           <Swiper
             // direction={"vertical"}
@@ -88,35 +62,13 @@ const ProductZoom = () => {
             spaceBetween={0}
             navigation={false}
           >
-            <SwiperSlide>
-              <InnerImageZoom
-                zoomType="hover"
-                zoomScale={1}
-                src={
-                  "https://serviceapi.spicezgold.com/download/1742462485033_siril-poly-silk-grey-off-white-color-saree-with-blouse-piece-product-images-rvcpwdyagl-0-202304220521.webp"
-                }
-              />
-            </SwiperSlide>
-
-            <SwiperSlide>
-              <InnerImageZoom
-                zoomType="hover"
-                zoomScale={1}
-                src={
-                  "https://serviceapi.spicezgold.com/download/1742462485037_siril-poly-silk-grey-off-white-color-saree-with-blouse-piece-product-images-rvcpwdyagl-2-202304220521.webp"
-                }
-              />
-            </SwiperSlide>
-
-            <SwiperSlide>
-              <InnerImageZoom
-                zoomType="hover"
-                zoomScale={1}
-                src={
-                  "https://serviceapi.spicezgold.com/download/1742462485045_siril-poly-silk-grey-off-white-color-saree-with-blouse-piece-product-images-rvcpwdyagl-1-202304220521.webp"
-                }
-              />
-            </SwiperSlide>
+            {props?.images?.map((item, index) => {
+              return (
+                <SwiperSlide key={index}>
+                  <InnerImageZoom zoomType="hover" zoomScale={1} src={item} />
+                </SwiperSlide>
+              );
+            })}
           </Swiper>
         </div>
       </div>

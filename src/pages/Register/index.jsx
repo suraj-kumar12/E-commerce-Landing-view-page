@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import TextField from "@mui/material/TextField";
 import { IoEyeSharp } from "react-icons/io5";
 import { IoEyeOffSharp } from "react-icons/io5";
@@ -10,6 +10,11 @@ import { postData } from "../../utils/api";
 import { MyContext } from "../../App";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useNavigate } from "react-router-dom";
+import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { firebaseApp } from "../firebase";
+
+const auth = getAuth(firebaseApp);
+const googleProvider = new GoogleAuthProvider();
 
 const Register = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -22,6 +27,10 @@ const Register = () => {
 
   const context = useContext(MyContext);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const onChangeInput = (e) => {
     const { name, value } = e.target;
@@ -56,8 +65,6 @@ const Register = () => {
       return;
     }
     postData("/api/user/register", formFields).then((res) => {
-      console.log(res);
-
       if (res?.success) {
         localStorage.setItem("userEmail", formFields.email);
         localStorage.setItem("actionType", "register");
@@ -69,12 +76,69 @@ const Register = () => {
           email: "",
           password: "",
         });
+
         navigate("/verify");
       } else {
         context.openAlertBox("error", res.response.data.message);
       }
     });
   };
+
+  const authWithGoogle = () => {
+    signInWithPopup(auth, googleProvider)
+      .then((result) => {
+        // This gives you a Google Access Token. You can use it to access the Google API.
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        const token = credential.accessToken;
+        // The signed-in user info.
+        const user = result.user;
+        // IdP data available using getAdditionalUserInfo(result)
+
+        const fields = {
+          name: user.providerData[0].displayName,
+          email: user.providerData[0].email,
+          password: null,
+          avatar: user.providerData[0].photoURL,
+          mobile: user.providerData[0].phoneNumber,
+          signUpWithGoogle: true,
+          role: "USER",
+        };
+
+        postData("/api/user/authWithGoogle", fields).then((res) => {
+          if (res?.success) {
+            localStorage.setItem("userEmail", fields.email);
+            localStorage.setItem("accesstoken", res?.data?.accesstoken);
+            localStorage.setItem("refreshtoken", res?.data?.refreshtoken);
+            localStorage.setItem("actionType", "register");
+
+            context.openAlertBox("success", res.message);
+            context.setIsLogin(true);
+            // setIsLoading(true);
+
+            setFormFields({
+              name: "",
+              email: "",
+              password: "",
+            });
+
+            navigate("/");
+          } else {
+            context.openAlertBox("error", res.response.data.message);
+          }
+        });
+      })
+      .catch((error) => {
+        // Handle Errors here.
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        // The email of the user's account used.
+        const email = error.customData.email;
+        // The AuthCredential type that was used.
+        const credential = GoogleAuthProvider.credentialFromError(error);
+        // ...
+      });
+  };
+
   return (
     <section className="section py-10">
       <div className="container">
@@ -163,9 +227,12 @@ const Register = () => {
 
             <p className="text-center">Or Continue with social media</p>
 
-            <Button className="flex gap-2 items-center w-full !bg-[#f1f1f1] btn-lg !text-black">
+            <Button
+              className="flex gap-2 items-center w-full !bg-[#f1f1f1] btn-lg !text-black"
+              onClick={authWithGoogle}
+            >
               <FcGoogle className="text-[20px]" />
-              Login with Google
+              Sign Up with Google
             </Button>
           </form>
         </div>

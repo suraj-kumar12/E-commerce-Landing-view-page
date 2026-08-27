@@ -59,13 +59,16 @@ const Header = () => {
       if (res?.error !== true) {
         context.setIsLogin(false);
         context.openAlertBox("success", res?.message);
+        context.setUserData(null);
+        context.setCartData([]);
+        context?.setMyListData([]);
         navigate("/");
       }
     });
   };
 
   return (
-    <header>
+    <header className="bg-white sticky top-[-63px] z-[100] shadow-md">
       <div className="top-strip py-2 border-t-[1px] border-gray-300 border-b-[1px]">
         <div className="container">
           <div className="flex items-center justify-between">
@@ -241,7 +244,14 @@ const Header = () => {
                     aria-label="cart"
                     onClick={() => context.setOpenCartPanel(true)}
                   >
-                    <StyledBadge badgeContent={4} color="secondary">
+                    <StyledBadge
+                      badgeContent={
+                        context?.cartData?.length !== 0
+                          ? context?.cartData?.length
+                          : 0
+                      }
+                      color="secondary"
+                    >
                       <MdOutlineShoppingCart />
                     </StyledBadge>
                   </IconButton>
@@ -250,11 +260,20 @@ const Header = () => {
 
               <li>
                 <Tooltip title="Wishlist" placement="top">
-                  <IconButton aria-label="cart">
-                    <StyledBadge badgeContent={4} color="secondary">
-                      <FaRegHeart />
-                    </StyledBadge>
-                  </IconButton>
+                  <Link to={"/my-list"}>
+                    <IconButton aria-label="cart">
+                      <StyledBadge
+                        badgeContent={
+                          context?.myListData?.length !== 0
+                            ? context?.myListData?.length
+                            : 0
+                        }
+                        color="secondary"
+                      >
+                        <FaRegHeart />
+                      </StyledBadge>
+                    </IconButton>
+                  </Link>
                 </Tooltip>
               </li>
             </ul>

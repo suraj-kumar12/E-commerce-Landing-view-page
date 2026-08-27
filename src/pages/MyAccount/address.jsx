@@ -4,15 +4,26 @@ import { useContext } from "react";
 import { MyContext } from "../../App";
 import { useState } from "react";
 import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormControl from "@mui/material/FormControl";
+import FormLabel from "@mui/material/FormLabel";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import { PhoneInput } from "react-international-phone";
 import Select from "@mui/material/Select";
+import CircularProgress from "@mui/material/CircularProgress";
 import { Button, MenuItem } from "@mui/material";
-import { deleteData, fetchDataFromApi, postData } from "../../utils/api";
+import {
+  deleteData,
+  editData,
+  fetchDataFromApi,
+  postData,
+} from "../../utils/api";
 import { useEffect } from "react";
 import { MdDeleteOutline } from "react-icons/md";
+import AddresBox from "./addresBox";
 
 const label = { inputProps: { "aria-label": "Radio demo" } };
 export const Address = () => {
@@ -20,7 +31,6 @@ export const Address = () => {
   const [address, setAddress] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isOpenModel, setIsOpenModel] = useState(false);
-  const [status, setStatus] = useState(false);
   const [phone, setPhone] = useState("");
   const [formFields, setFormFields] = useState({
     address_line1: "",
@@ -29,15 +39,14 @@ export const Address = () => {
     pincode: "",
     country: "",
     mobile: "",
-    status: "",
-    userId: context?.userData?._id,
+    userId: "",
+    landmark: "",
+    addressType: "",
   });
 
-  const [selectedValue, setSelectedValue] = useState("");
-
-  const handleChange = (event) => {
-    setSelectedValue(event.target.value);
-  };
+  const [addressType, setAddressType] = useState("");
+  const [mode, setMode] = useState("add");
+  const [addressId, setAddressId] = useState("");
 
   const handleClose = () => {
     setIsOpenModel(false);
@@ -62,79 +71,13 @@ export const Address = () => {
     });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setIsLoading(true);
+  // ....... address .........
 
-    if (formFields.address_line1 === "") {
-      context.openAlertBox("error", "Please enter Address Line 1");
-      return false;
-    }
-
-    if (formFields.city === "") {
-      context.openAlertBox("error", "Please enter your city name");
-      return false;
-    }
-
-    if (formFields.state === "") {
-      context.openAlertBox("error", "Please enter  your state");
-      return false;
-    }
-
-    if (formFields.pincode === "") {
-      context.openAlertBox("error", "Please enter  your pincode");
-      return false;
-    }
-
-    if (formFields.country === "") {
-      context.openAlertBox("error", "Please enter  your country");
-      return false;
-    }
-
-    if (formFields.mobile === "") {
-      context.openAlertBox(
-        "error",
-        "Please enter  your 10-digit mobile number"
-      );
-      return false;
-    }
-
-    // update user-Detail .................
-    postData(`/api/address/add`, formFields, {
-      withCredentials: true,
-    }).then((res) => {
-      console.log(res);
-      if (res?.error !== true) {
-        console.log(res);
-
-        context.openAlertBox("success", res?.message);
-        setIsOpenModel(false);
-
-        if (context?.userData?._id) {
-          fetchDataFromApi(
-            `/api/address/get?userId=${context?.userData?._id}`
-          ).then((res) => {
-            setAddress(res.address);
-
-            console.log(res);
-          });
-        }
-      } else {
-        context.openAlertBox("error", res?.message);
-        setIsLoading(false);
-      }
-    });
-  };
+  // removeAddress ...........
 
   useEffect(() => {
     if (context?.userData?._id !== "" && context?.userData?._id !== undefined) {
-      if (context?.userData?._id) {
-        fetchDataFromApi(
-          `/api/address/get?userId=${context?.userData?._id}`
-        ).then((res) => {
-          setAddress(res.address);
-        });
-      }
+      setAddress(context?.userData?.address_details);
     }
   }, [context?.userData]);
 
@@ -149,18 +92,19 @@ export const Address = () => {
 
   const removeAddress = (id) => {
     deleteData(`/api/address/${id}`).then((res) => {
-      console.log(res);
       context.openAlertBox("success", res?.message);
       if (context?.userData?._id) {
         fetchDataFromApi(
           `/api/address/get?userId=${context?.userData?._id}`
         ).then((res) => {
           setAddress(res.address);
-          console.log(res);
+          context?.getUserDeatails()
         });
       }
     });
   };
+
+  // .......... edit address ..........
 
   return (
     <>
@@ -177,8 +121,8 @@ export const Address = () => {
               </div>
 
               <div
-                className="flex items-center justify-center hover:bg-[#e7f3f9] p-5 border border-dashed border-[rgba(0,0,0,0.2)] bg-[#f1f1f1]"
-                onClick={() => setIsOpenModel(true)}
+                className="flex items-center justify-center hover:bg-[#e7f3f9] p-5 border border-dashed border-[rgba(0,0,0,0.2)] bg-[#f1f1f1] cursor-pointer"
+                onClick={() => context.setOpenAddressPanel(true)}
               >
                 <span className="text-[14px] font-[500]">Add Address</span>
               </div>
@@ -186,58 +130,16 @@ export const Address = () => {
               <br />
               <div className="flex gap-2 flex-col  mt-4">
                 {address?.length > 0 ? (
-                  address.map((address, index) => (
-                    <label
-                      key={index}
-                      className="group addressBox w-full relative border border-dashed border-[rgba(0,0,0,0.2)] flex items-center justify-center bg-[#f1f1f1] p-3 rounded-md cursor-pointer"
-                    >
-                      <div className="mr-auto">
-                        <Radio
-                          {...label}
-                          name="address"
-                          value={
-                            address?.address_line1 +
-                            address?.city +
-                            address?.pincode +
-                            address?.state +
-                            address?.country
-                          }
-                          checked={
-                            selectedValue ===
-                            address?.address_line1 +
-                              " " +
-                              address?.city +
-                              " " +
-                              address?.pincode +
-                              " " +
-                              address?.state +
-                              " " +
-                              address?.country
-                          }
-                          onChange={handleChange}
-                        />
-
-                        <span>
-                          {address?.address_line1 +
-                            " " +
-                            address?.city +
-                            " " +
-                            address?.pincode +
-                            " " +
-                            address?.state +
-                            " " +
-                            address?.country}
-                        </span>
-                      </div>
-
-                      <span
-                        onClick={() => removeAddress(address?._id)}
-                        className="hidden group-hover:flex ml-auto  items-center justify-center w-[30px] h-[30px] rounded-full bg-gray-400 text-white"
-                      >
-                        <MdDeleteOutline />
-                      </span>
-                    </label>
-                  ))
+                  address.map((address, index) => {
+                    return (
+                      <AddresBox
+                        key={index}
+                        address={address}
+                        removeAddress={removeAddress}
+                        setMode={setMode}
+                      />
+                    );
+                  })
                 ) : (
                   <p>No address found</p>
                 )}
@@ -246,123 +148,6 @@ export const Address = () => {
           </div>
         </div>
       </section>
-
-      <Dialog open={isOpenModel}>
-        <DialogTitle>Add Address</DialogTitle>
-        <form className="p-8 py-3 pb-5" onSubmit={handleSubmit}>
-          <div className="flex items-center gap-5 pb-5">
-            <div className="col w-[100%]">
-              <TextField
-                className="w-full"
-                label="Address Line 1"
-                variant="outlined"
-                size="small"
-                name="address_line1"
-                value={formFields.address_line1}
-                onChange={onChangeInput}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-5 pb-5">
-            <div className="col w-[50%]">
-              <TextField
-                className="w-full"
-                label="City"
-                variant="outlined"
-                size="small"
-                name="city"
-                value={formFields.city}
-                onChange={onChangeInput}
-              />
-            </div>
-
-            <div className="col w-[50%]">
-              <TextField
-                className="w-full"
-                label="State"
-                variant="outlined"
-                size="small"
-                name="state"
-                value={formFields.state}
-                onChange={onChangeInput}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-5 pb-5">
-            <div className="col w-[50%]">
-              <TextField
-                className="w-full"
-                label="pincode"
-                variant="outlined"
-                size="small"
-                name="pincode"
-                value={formFields.pincode}
-                onChange={onChangeInput}
-              />
-            </div>
-
-            <div className="col w-[50%]">
-              <TextField
-                className="w-full"
-                label="Country"
-                variant="outlined"
-                size="small"
-                name="country"
-                value={formFields.country}
-                onChange={onChangeInput}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-5 pb-5">
-            <div className="col w-[50%]">
-              <PhoneInput
-                defaultCountry="in"
-                value={phone}
-                onChange={(phone) => {
-                  setPhone(phone);
-                  setFormFields(() => ({
-                    ...formFields,
-                    mobile: phone,
-                  }));
-                }}
-              />
-            </div>
-
-            <div className="col w-[50%]">
-              <Select
-                labelId="demo-simple-select-standard-label"
-                id="demo-simple-select-standard"
-                value={status}
-                onChange={handleChangeStatus}
-                size="small"
-                className="w-full"
-              >
-                <MenuItem value={false}>False</MenuItem>
-                <MenuItem value={true}>True</MenuItem>
-              </Select>
-            </div>
-          </div>
-
-          <div className="flex gap-5">
-            <Button
-              className="btn-org btn-lg w-full flex gap-2 items-center"
-              type="submit"
-            >
-              Save
-            </Button>
-
-            <Button
-              className="btn-org btn-lg btn-border w-full flex gap-2 items-center"
-              onClick={handleClose}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </Dialog>
     </>
   );
 };

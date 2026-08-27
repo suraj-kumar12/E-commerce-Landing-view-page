@@ -4,6 +4,6 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/E-commerce-Landing-view-page/",
+  // base: "/E-commerce-Landing-view-page/",
   plugins: [react(), tailwindcss()],
 });

@@ -33,7 +33,6 @@ const AccountSidebar = () => {
       setPreviews([]);
       const files = e.target.files;
       setUpLoading(true);
-      console.log(files);
 
       for (var i = 0; i < files.length; i++) {
         if (
@@ -58,7 +57,6 @@ const AccountSidebar = () => {
             let avatar = [];
             avatar.push(res?.data?.avatar);
             setPreviews(avatar);
-            console.log(res);
           });
         } else {
           context.openAlertBox(
@@ -75,7 +73,7 @@ const AccountSidebar = () => {
   };
 
   return (
-    <div className="card bg-white shadow-md sticky top-[10px]">
+    <div className="card bg-white shadow-md sticky top-[142px]">
       <div className="w-full p-5 flex items-center justify-center flex-col">
         <div className="w-[110px] h-[110px] rounded-full overflow-hidden mb-4 relative group flex items-center justify-center bg-gray-200">
           {upLoading ? (
